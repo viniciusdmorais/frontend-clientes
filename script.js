@@ -105,30 +105,35 @@ async function deletarCliente(id) {
 
 async function pesquisarCliente() {
   const id = document.getElementById('pesquisaId').value;
+  const nome = document.getElementById('pesquisaNome').value;
   const resultado = document.getElementById('resultadoPesquisa');
 
-  if (!id) {
-    resultado.innerHTML = '<p>Digite um ID para pesquisar.</p>';
+  if (!id && !nome) {
+    resultado.innerHTML = '<p>Digite um ID ou um nome para pesquisar.</p>';
     return;
   }
 
-  try {
-    const resposta = await fetch(`${API_URL}/${id}`);
+  const parametros = new URLSearchParams();
 
-    if (!resposta.ok) {
-      resultado.innerHTML = '<p>Cliente não encontrado.</p>';
+  if (id) parametros.append('id', id);
+  if (nome) parametros.append('nome', nome);
+
+  try {
+    const resposta = await fetch(`${API_URL}?${parametros.toString()}`);
+    const clientes = await resposta.json();
+
+    if (clientes.length === 0) {
+      resultado.innerHTML = '<p>Nenhum cliente encontrado.</p>';
       return;
     }
 
-    const cliente = await resposta.json();
-
-    resultado.innerHTML = `
+    resultado.innerHTML = clientes.map(cliente => `
       <p>
-        <strong>ID:</strong> ${cliente.id}<br>
-        <strong>Nome:</strong> ${cliente.nome}<br>
+        <strong>ID:</strong> ${cliente.id} |
+        <strong>Nome:</strong> ${cliente.nome} |
         <strong>Cidade:</strong> ${cliente.cidade}
       </p>
-    `;
+    `).join('');
 
   } catch (erro) {
     console.error('Erro ao pesquisar cliente:', erro);
